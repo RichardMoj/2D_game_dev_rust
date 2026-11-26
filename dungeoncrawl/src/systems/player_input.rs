@@ -3,6 +3,8 @@ use crate::prelude::*;
 #[system]
 #[read_component(Point)]
 #[read_component(Player)]
+#[read_component(Enemy)]
+#[write_component(Health)]
 pub fn player_input(
     ecs: &mut SubWorld,
     commands: &mut CommandBuffer,
@@ -27,6 +29,7 @@ pub fn player_input(
 
         let mut enemies = <(Entity, &Point)>::query().filter(component::<Enemy>());
 
+        let mut active_turn = false;
         if delta.x != 0 || delta.y != 0 {
             let mut attacks = false;
             enemies
@@ -34,6 +37,7 @@ pub fn player_input(
                 .filter(|(_, pos)| **pos == destination)
                 .for_each(|(entity, _)| {
                     attacks = true;
+                    active_turn = true;
                     commands.push((
                         (),
                         WantsToAttack {
@@ -44,6 +48,7 @@ pub fn player_input(
                 });
 
             if !attacks {
+                active_turn = true;
                 commands.push((
                     (),
                     WantsToMove {
@@ -51,6 +56,16 @@ pub fn player_input(
                         destination,
                     },
                 ));
+            }
+        }
+
+        if !active_turn {
+            if let Ok(mut health) = ecs
+                .entry_mut(player_entity)
+                .unwrap()
+                .get_component_mut::<Health>()
+            {
+                health.current = i32::min(health.maximum, health.current + 1);
             }
         }
 
