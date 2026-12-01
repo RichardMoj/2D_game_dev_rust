@@ -17,18 +17,22 @@ pub struct Enemy;
 pub struct MovingRandomly;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ChasingPlayer;
+
+#[derive(Clone, PartialEq)]
+pub struct Name(pub String);
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WantsToMove {
     pub entity: Entity,
     pub destination: Point,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Health {
     pub current: i32,
     pub maximum: i32,
 }
-
-#[derive(Clone, PartialEq)]
-pub struct Name(pub String);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WantsToAttack {
