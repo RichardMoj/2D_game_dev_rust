@@ -22,6 +22,21 @@ impl Map {
         }
     }
 
+    fn valid_exit(&self, location: Point, delta: Point) -> Option<usize> {
+        let destination = location + delta;
+
+        if self.in_bounds(destination) {
+            if self.enter_tile(destination) {
+                let idx = self.point2d_to_index(destination);
+                Some(idx)
+            } else {
+                None
+            }
+        } else {
+            None
+        }
+    }
+
     // returns true if the point is inside the map bounds
     pub fn bounds_check(&self, point: Point) -> bool {
         point.x >= 0 && point.x < SCREEN_WIDTH && point.y >= 0 && point.y < SCREEN_HEIGHT
@@ -40,5 +55,15 @@ impl Map {
         } else {
             Some(map_idx(point.x, point.y))
         }
+    }
+}
+
+impl Algorithm2D for Map {
+    fn in_bounds(&self, pos: Point) -> bool {
+        self.in_bounds(pos)
+    }
+
+    fn dimensions(&self) -> Point {
+        Point::new(SCREEN_WIDTH, SCREEN_HEIGHT)
     }
 }
