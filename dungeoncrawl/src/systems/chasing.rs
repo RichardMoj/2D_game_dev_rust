@@ -6,9 +6,9 @@ use crate::prelude::*;
 #[read_component(Health)]
 #[read_component(Player)]
 pub fn chasing(#[resource] map: &Map, ecs: &mut SubWorld, commands: &mut CommandBuffer) {
-    let mut movers = <(&Point, &ChasingPlayer, &Entity)>::query();
+    let mut movers = <(&Point, &ChasingPlayer, Entity)>::query();
 
-    let mut positions = <(&Health, &Point, &Entity)>::query();
+    let mut positions = <(&Health, &Point, Entity)>::query();
 
     let mut player = <(&Point, &Player)>::query();
 
