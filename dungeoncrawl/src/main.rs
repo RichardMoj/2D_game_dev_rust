@@ -102,6 +102,7 @@ impl GameState for State {
                 self.monster_systems
                     .execute(&mut self.ecs, &mut self.resources);
             }
+            TurnState::GameOver => {}
         }
 
         render_draw_buffer(ctx).expect("Render error");
