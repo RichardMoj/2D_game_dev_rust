@@ -9,8 +9,8 @@ pub fn spawn_player(ecs: &mut World, pnt: Point) {
             glyph: to_cp437('@'),
         },
         Health {
-            current: 20,
-            maximum: 20,
+            current: 10,
+            maximum: 10,
         },
     ));
 }
