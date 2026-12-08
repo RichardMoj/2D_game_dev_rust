@@ -1,0 +1,70 @@
+use crate::prelude::*;
+
+#[system]
+#[read_component(Point)]
+#[read_component(ChasingPlayer)]
+#[read_component(Health)]
+#[read_component(Player)]
+pub fn chasing(#[resource] map: &Map, ecs: &mut SubWorld, commands: &mut CommandBuffer) {
+    let mut movers = <(&Point, &ChasingPlayer, &Entity)>::query();
+
+    let mut positions = <(&Health, &Point, &Entity)>::query();
+
+    let mut player = <(&Point, &Player)>::query();
+
+    let player_loc = player.iter(ecs).nth(0).unwrap().0;
+    let player_idx = map_idx(player_loc.x, player_loc.y);
+
+    // Obtain a map with the player as the starting point
+    let search_targets = vec![player_idx];
+    let dijkstra_map = DijkstraMap::new(SCREEN_WIDTH, SCREEN_HEIGHT, &search_targets, map, 1024.0);
+
+    // Chasing the player
+    movers.iter(ecs).for_each(|(pos, _, entity)| {
+        let idx = map_idx(pos.x, pos.y);
+
+        // Determine if monster is adjacent or to follow towards the player
+        if let Some(destination) = DijkstraMap::find_lowest_exit(&dijkstra_map, idx, map) {
+            let distance = DistanceAlg::Pythagoras.distance2d(*player_loc, *pos);
+
+            // Setting 1.4 instead of 1.2 would allow monsters to attack diagnonally
+            let destination = if distance > 1.2 {
+                map.index_to_point2d(destination)
+            } else {
+                *player_loc
+            };
+
+            let mut attacked = false;
+            positions
+                .iter(ecs)
+                .filter(|(_, target_pos, _)| **target_pos == destination)
+                .for_each(|(_, _, victim)| {
+                    if ecs
+                        .entry_ref(*victim)
+                        .unwrap()
+                        .get_component::<Player>()
+                        .is_ok()
+                    {
+                        commands.push((
+                            (),
+                            WantsToAttack {
+                                attacker: *entity,
+                                victim: *victim,
+                            },
+                        ));
+                    }
+                    attacked = true;
+                });
+
+            if !attacked {
+                commands.push((
+                    (),
+                    WantsToMove {
+                        entity: *entity,
+                        destination,
+                    },
+                ));
+            }
+        }
+    });
+}
