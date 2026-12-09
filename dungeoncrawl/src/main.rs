@@ -153,6 +153,7 @@ impl GameState for State {
             TurnState::GameOver => {
                 self.game_over(ctx);
             }
+            TurnState::Victory => {}
         }
 
         render_draw_buffer(ctx).expect("Render error");

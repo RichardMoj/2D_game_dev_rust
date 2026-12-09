@@ -3,10 +3,13 @@ use crate::prelude::*;
 #[system]
 #[read_component(Health)]
 #[read_component(Player)]
+#[read_component(Point)]
 pub fn end_turn(#[resource] turn_state: &mut TurnState, ecs: &mut SubWorld) {
     // query for entities with health component, filter to only return those
     // with a player component
-    let mut query = <&Health>::query().filter(component::<Player>());
+    let mut query = <(&Health, &Point)>::query().filter(component::<Player>());
+
+    let mut amulet = <&Point>::query().filter(component::<AmuletOfYala>());
 
     let current_state = turn_state.clone();
     let mut new_state = match current_state {
@@ -16,9 +19,15 @@ pub fn end_turn(#[resource] turn_state: &mut TurnState, ecs: &mut SubWorld) {
         _ => current_state,
     };
 
-    query.iter(ecs).for_each(|hitpoints| {
+    let amulet_loc = amulet.iter(ecs).nth(0).unwrap();
+
+    query.iter(ecs).for_each(|(hitpoints, pos)| {
         if hitpoints.current < 1 {
             new_state = TurnState::GameOver;
+        }
+
+        if pos == amulet_loc {
+            new_state = TurnState::Victory;
         }
     });
 
