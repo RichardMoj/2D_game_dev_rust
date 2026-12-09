@@ -1,3 +1,5 @@
+use std::ops::Sub;
+
 use crate::prelude::*;
 
 pub fn spawn_player(ecs: &mut World, pnt: Point) {
@@ -35,6 +37,19 @@ pub fn spawn_monster(ecs: &mut World, pos: Point, rng: &mut RandomNumberGenerato
         },
         Name(name),
     ));
+}
+
+pub fn spawn_amulet_of_yala(ecs: &mut SubWorld, loc: Point) {
+    ecs.push((
+        Item,
+        AmuletOfYala,
+        loc,
+        Render {
+            color: ColorPair::new(WHITE, BLACK),
+            glyph: to_cp437('|'),
+        },
+        Name("Amulet of Yala".to_string()),
+    ))
 }
 
 fn goblin() -> (i32, String, FontCharType) {

@@ -23,6 +23,12 @@ pub struct ChasingPlayer;
 pub struct Name(pub String);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Item;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AmuletOfYala;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WantsToMove {
     pub entity: Entity,
     pub destination: Point,
