@@ -12,6 +12,7 @@ pub fn spawn_player(ecs: &mut World, pnt: Point) {
             current: 10,
             maximum: 10,
         },
+        FieldOfView::new(8),
     ));
 }
 
@@ -34,6 +35,7 @@ pub fn spawn_monster(ecs: &mut World, pos: Point, rng: &mut RandomNumberGenerato
             maximum: hp,
         },
         Name(name),
+        FieldOfView::new(6),
     ));
 }
 
