@@ -1,12 +1,13 @@
 use crate::prelude::*;
 
 #[system]
+#[read_component(FieldOfView)]
 #[read_component(Point)]
 #[read_component(ChasingPlayer)]
 #[read_component(Health)]
 #[read_component(Player)]
 pub fn chasing(#[resource] map: &Map, ecs: &mut SubWorld, commands: &mut CommandBuffer) {
-    let mut movers = <(&Point, &ChasingPlayer, Entity)>::query();
+    let mut movers = <(&Point, &ChasingPlayer, Entity, &FieldOfView)>::query();
 
     let mut positions = <(&Health, &Point, Entity)>::query();
 
@@ -20,7 +21,11 @@ pub fn chasing(#[resource] map: &Map, ecs: &mut SubWorld, commands: &mut Command
     let dijkstra_map = DijkstraMap::new(SCREEN_WIDTH, SCREEN_HEIGHT, &search_targets, map, 1024.0);
 
     // Chasing the player
-    movers.iter(ecs).for_each(|(pos, _, entity)| {
+    movers.iter(ecs).for_each(|(pos, _, entity, fov)| {
+        if !fov.visible_tiles.contains(&player_loc) {
+            return;
+        }
+
         let idx = map_idx(pos.x, pos.y);
 
         // Determine if monster is adjacent or to follow towards the player
