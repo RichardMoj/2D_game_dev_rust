@@ -1,5 +1,3 @@
-use bracket_lib::terminal::DrawCommand::SetTarget;
-
 use crate::prelude::*;
 
 #[system(for_each)]
@@ -14,6 +12,8 @@ pub fn movement(
     #[resource] camera: &mut Camera,
 ) {
     if map.enter_tile(want_move.destination) {
+        commands.add_component(want_move.entity, want_move.destination);
+
         if let Ok(entry) = ecs.entry_ref(want_move.entity) {
             if let Ok(fov) = entry.get_component::<FieldOfView>() {
                 commands.add_component(want_move.entity, fov.clone_dirty());
