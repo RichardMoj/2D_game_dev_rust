@@ -9,19 +9,28 @@ pub fn map_render(ecs: &mut SubWorld, #[resource] map: &Map, #[resource] camera:
 
     let mut draw_batch = DrawBatch::new();
     draw_batch.target(0);
+
     for y in camera.top_y..=camera.bottom_y {
         for x in camera.left_x..camera.right_x {
             let pt = Point::new(x, y);
             let offset = Point::new(camera.left_x, camera.top_y);
 
-            if map.bounds_check(pt) && player_fov.visible_tiles.contains(&pt) {
-                let tile = map_idx(x, y);
+            let tile = map_idx(x, y);
+            if map.bounds_check(pt)
+                && (player_fov.visible_tiles.contains(&pt) | map.revealed_tiles[tile])
+            {
+                let tint = if player_fov.visible_tiles.contains(&pt) {
+                    WHITE
+                } else {
+                    DARK_GRAY
+                };
+
                 let glyph = match map.tiles[tile] {
                     TileType::Floor => to_cp437('.'),
                     TileType::Wall => to_cp437('#'),
                 };
 
-                draw_batch.set(pt - offset, ColorPair::new(WHITE, BLACK), glyph);
+                draw_batch.set(pt - offset, ColorPair::new(tint, BLACK), glyph);
             }
         }
     }
